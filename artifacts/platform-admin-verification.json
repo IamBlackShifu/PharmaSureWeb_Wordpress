@@ -35,11 +35,18 @@
   ],
   "tenant_scopes": [
     {
+      "site_id": 4,
+      "tenant_id": 2,
+      "slug": "hutano",
+      "licence_status": "trial",
+      "expires_at": "2026-11-12 06:14:10"
+    },
+    {
       "site_id": 3,
       "tenant_id": 1,
       "slug": "greenwoood-pharmacy",
-      "licence_status": "grace",
-      "expires_at": "2026-10-11 08:52:02"
+      "licence_status": "active",
+      "expires_at": "2026-11-26 23:59:59"
     }
   ],
   "active_greenwood_licence_matches_workspace": true,
@@ -49,6 +56,35 @@
     "pharmasure-add-tenant",
     "pharmasure-licenses"
   ],
+  "renewal_preview_no_writes": true,
+  "enterprise_terms": [
+    {
+      "name": "Enterprise monthly",
+      "months": 1,
+      "expires_at": "2026-11-26 23:59:59",
+      "no_writes": true
+    },
+    {
+      "name": "Enterprise quarterly",
+      "months": 3,
+      "expires_at": "2027-01-26 23:59:59",
+      "no_writes": true
+    },
+    {
+      "name": "Enterprise half-yearly",
+      "months": 6,
+      "expires_at": "2027-04-26 23:59:59",
+      "no_writes": true
+    },
+    {
+      "name": "Enterprise yearly",
+      "months": 12,
+      "expires_at": "2027-10-26 23:59:59",
+      "no_writes": true
+    }
+  ],
+  "licence_tables_transactional": true,
+  "action_queue_present": true,
   "root_app_redirect": "https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-admin",
   "super_admin_login_redirect": "https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-admin",
   "explicit_tenant_login_preserved": true,
@@ -56,5 +92,5 @@
   "tenant_owner_has_platform_entry": false,
   "tenant_owner_licensing_denied": true,
   "failures": 0,
-  "verified_at_utc": "2026-10-12T18:47:04.669Z"
+  "verified_at_utc": "2026-10-27T15:40:55.069Z"
 }

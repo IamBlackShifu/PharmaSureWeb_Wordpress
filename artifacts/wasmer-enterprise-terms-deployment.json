@@ -1,0 +1,35 @@
+﻿{
+    "verification":  [
+                         "54 isolated platform operation checks passed",
+                         "23 licence lifecycle checks passed",
+                         "15 Chromium desktop/mobile layouts passed",
+                         "Four real Enterprise previews against database-enforced read-only live session",
+                         "All four administration views rendered without SQL read errors",
+                         "Products, plans, tenants, licences, grants and audit tables verified InnoDB",
+                         "v21 active; public assets match package; administration requires sign-in"
+                     ],
+    "version":  "v21",
+    "previous_version":  "v20",
+    "behaviour":  [
+                      "Trial graduation starts today and marks the pharmacy active",
+                      "Recognised paid renewals retain unused time",
+                      "Calendar month expiry clamps month-end anniversaries",
+                      "Modules and quotas retained",
+                      "Selected plan is created or reused only on confirmation",
+                      "Catalogue, tenant, licence and audit commit together"
+                  ],
+    "source_changes_committed":  false,
+    "customer_licences_changed_during_verification":  false,
+    "app":  "samkan60/pharmasure",
+    "previous_version_id":  "dav_Ko6Iot9u8995",
+    "terms":  {
+                  "yearly":  12,
+                  "monthly":  1,
+                  "quarterly":  3,
+                  "half_yearly":  6
+              },
+    "package":  "sha256:e7fa1d421d2f4b15776408e77d9be66f63c0019929709225d9a87dd1a7b07801",
+    "prices_or_payment_collection_added":  false,
+    "version_id":  "dav_neGIvtLuvevZ",
+    "verified_at_utc":  "2026-10-27T15:47:40.4279210Z"
+}

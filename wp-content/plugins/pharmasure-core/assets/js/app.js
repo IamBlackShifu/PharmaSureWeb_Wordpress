@@ -194,7 +194,6 @@
 
   function renderHeader() {
     const brand = node('div', { className: 'ps-brand' }, [
-      node('span', { className: 'ps-brand__mark', 'aria-hidden': 'true' }, node('img', { src: config.brandMarkUrl, alt: '', width: 38, height: 38 })),
       node('div', { className: 'ps-brand__text' }, [node('strong', {}, ['Pharma', node('span', {text:'Sure'})]), node('small', { text: 'Pharmacy operations' })])
     ]);
 

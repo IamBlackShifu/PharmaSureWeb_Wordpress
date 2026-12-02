@@ -13,7 +13,8 @@ class LicenceDatabase {
  public $prefix='wp_3_', $row=null, $queries=[];
  public function prepare($sql,...$args){$this->queries[]=$sql;return $sql;}
  public function get_row($sql,$format){
-  if(!$this->row||!in_array($this->row['status'],['active','trial','grace'],true))return null;
+  if(!$this->row)return null;
+  if(str_contains($sql,"l.status IN ('active', 'trial', 'grace')")&&!in_array($this->row['status'],['active','trial','grace'],true))return null;
   // Honor the former SQL cutoff: a mock must not hide the original grace-period regression.
   if(str_contains($sql,'l.expires_at > NOW()')&&!empty($this->row['expires_at'])&&strtotime($this->row['expires_at'].' UTC')<=time())return null;
   return $this->row;
@@ -41,6 +42,7 @@ $manager=fixture(gmdate('Y-m-d H:i:s',time()-1),0);check(is_wp_error($manager->v
 $manager=fixture(gmdate('Y-m-d H:i:s',time()-86400));$license=$manager->validate_license();
 $cache['pharmasure_license_1']['expires_at']=gmdate('Y-m-d H:i:s',time()-8*86400);$wpdb->row['expires_at']=$cache['pharmasure_license_1']['expires_at'];
 check(is_wp_error($manager->validate_license()),'an hour-long cache cannot outlive the grace boundary');
-foreach(['suspended','revoked'] as $status){$manager=fixture(gmdate('Y-m-d H:i:s',time()+86400),7,$status);check(is_wp_error($manager->validate_license()),"$status licence cannot regain access through grace");}
+foreach(['suspended','revoked','cancelled','past_due','expired'] as $status){$manager=fixture(gmdate('Y-m-d H:i:s',time()+86400),7,$status);check(is_wp_error($manager->validate_license()),"$status licence cannot regain access through grace");}
+check(!str_contains(implode(' ',$wpdb->queries),"AND l.status IN"),'Latest licence status is authoritative, with no fallback to an older active record');
 check(!is_wp_error(fixture(gmdate('Y-m-d H:i:s',time()-86400),7,'grace')->validate_license()),'persisted grace status remains valid within its deadline');
 echo "$checks licence lifecycle checks passed.\n";

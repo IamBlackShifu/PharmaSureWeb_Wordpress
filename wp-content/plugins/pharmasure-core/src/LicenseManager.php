@@ -64,8 +64,7 @@ class LicenseManager {
              FROM {$table} l
              LEFT JOIN {$wpdb->prefix}" . PHARMASURE_TABLE_PREFIX . "plans p ON l.plan_id = p.id
              WHERE l.tenant_id = %d 
-             AND l.status IN ('active', 'trial', 'grace')
-             ORDER BY l.created_at DESC 
+             ORDER BY l.created_at DESC, l.id DESC
              LIMIT 1",
             $this->tenant_id
         ), ARRAY_A );
@@ -77,6 +76,9 @@ class LicenseManager {
         // Check if expired or grace period
         $status = $this->determine_license_status( $license );
         $license['status'] = $status;
+        if ( ! in_array( $status, array( 'active', 'trial', 'grace', 'expired' ), true ) ) {
+            return new \WP_Error( 'license_inactive', 'This pharmacy licence is ' . $status . '. Contact the platform administrator to review access.', array( 'status' => 403 ) );
+        }
         if ( ! in_array( $status, array( 'active', 'trial', 'grace' ), true ) ) {
             return new \WP_Error( 'license_expired', 'This pharmacy licence and its grace period have expired. Contact the platform administrator to renew it.', array( 'status' => 403 ) );
         }
@@ -180,13 +182,7 @@ class LicenseManager {
      * @return string
      */
     private function determine_license_status( $license ) {
-        if ( $license['status'] === 'suspended' ) {
-            return 'suspended';
-        }
-        
-        if ( $license['status'] === 'revoked' ) {
-            return 'revoked';
-        }
+		if ( ! in_array( $license['status'], array( 'active', 'trial', 'grace' ), true ) ) { return $license['status']; }
 
         $now = new \DateTime( 'now', new \DateTimeZone( 'UTC' ) );
         
@@ -202,9 +198,6 @@ class LicenseManager {
             }
         }
 
-        if ( $license['status'] === 'past_due' ) {
-            return 'past_due';
-        }
 
         return $license['status'] === 'trial' ? 'trial' : 'active';
     }

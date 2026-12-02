@@ -1,6 +1,134 @@
 <!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../wp-content/plugins/pharmasure-tenancy/assets/css/platform-admin.css"><body class="wp-admin"><div id="wpcontent" style="padding:20px">		<div class="wrap ps-platform-admin">
 			<header class="ps-platform-masthead"><div><span class="ps-platform-kicker">Network control / licensing</span><h1>Pharmacy licences</h1><p>Plans, validity and grace deadlines across the pharmacy tenants.</p></div></header>
-			<nav class="ps-platform-navigation" aria-label="Platform administration"><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-admin">Platform overview</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-tenants">Pharmacy tenants</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-licenses" aria-current="page">Licensing</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-add-tenant">Provision pharmacy</a></nav>			<div class="ps-platform-table-wrap">
+			<nav class="ps-platform-navigation" aria-label="Platform administration"><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-admin">Platform overview</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-tenants">Pharmacy tenants</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-licenses" aria-current="page">Licensing</a><a href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-add-tenant">Provision pharmacy</a></nav>			<form method="get" class="ps-platform-search"><input type="hidden" name="page" value="pharmasure-licenses"><label>Manage a pharmacy<select name="tenant"><option value="">Choose pharmacy</option><option value="4:2" >Hutano /hutano</option><option value="3:1"  selected='selected'>Greenwoood Pharmacy /greenwoood-pharmacy</option></select></label><button class="button">Open licence controls</button></form>		<section class="ps-platform-panel ps-license-controls"><h2>Greenwoood Pharmacy — licence controls</h2>
+		<p>Changes take effect immediately when confirmed. Expiry dates end at 23:59:59 UTC. Billing is recorded separately. Already issued offline tokens can remain usable until their signed expiry.</p>
+				<form method="post" class="ps-license-form"><input type="hidden" name="_wp_http_referer" value="/wp-admin/network/admin.php?page=pharmasure-admin" /><input type="hidden" name="tenant" value="3:1"><input type="hidden" name="stage" value="preview">		<div class="ps-platform-fields"><label>Action<select name="operation"><option value="renew" >Renew licence</option><option value="upgrade" >Change plan / modules / quotas</option><option value="suspend" >Suspend access</option><option value="reactivate" >Reactivate access</option><option value="enterprise"  selected='selected'>Move / renew Enterprise term</option></select></label>
+		<label class="ps-enterprise-term">Enterprise term<select name="enterprise_term"><option value="enterprise_monthly"  selected='selected'>Enterprise monthly (1 months)</option><option value="enterprise_quarterly" >Enterprise quarterly (3 months)</option><option value="enterprise_half_yearly" >Enterprise half-yearly (6 months)</option><option value="enterprise_yearly" >Enterprise yearly (12 months)</option></select><small>Trial graduation starts today. Renewing an active paid licence retains its remaining time. Expiry is calculated in the preview.</small></label>
+		<label>Expiry date (YYYY-MM-DD, UTC)<input type="text" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" placeholder="YYYY-MM-DD" name="expires_on" value="2026-12-26"></label>
+		<label>Grace days<input type="number" name="grace_days" min="0" max="30" value="7"></label></div>
+		<fieldset class="ps-license-package"><legend>Package settings — apply when issuing or changing a package</legend><label>Plan<select name="plan_id"><option value="1"  selected='selected'>Enterprise trial</option></select></label><p>Select the modules and limits agreed with this pharmacy. Changing a plan name alone does not select a package.</p><div class="ps-module-options">
+		<label><input type="checkbox" name="features[]" value="inventory"  checked='checked'> Inventory</label><label><input type="checkbox" name="features[]" value="multi_branch"  checked='checked'> Multi branch</label><label><input type="checkbox" name="features[]" value="pos"  checked='checked'> Pos</label><label><input type="checkbox" name="features[]" value="clinical"  checked='checked'> Clinical</label><label><input type="checkbox" name="features[]" value="claims"  checked='checked'> Claims</label><label><input type="checkbox" name="features[]" value="reporting"  checked='checked'> Reporting</label><label><input type="checkbox" name="features[]" value="accounts"  checked='checked'> Accounts</label><label><input type="checkbox" name="features[]" value="offline"  checked='checked'> Offline</label></div><div class="ps-platform-fields">
+		<label>Max branches<input type="number" min="0" max="1000000000" name="quota_max_branches" value="10"></label><label>Tenant user seats<input type="number" min="0" max="1000000000" name="quota_tenant_user_seats" value="25"></label><label>Inventory writes monthly<input type="number" min="0" max="1000000000" name="quota_inventory_writes_monthly" value="10000"></label><label>Pos writes monthly<input type="number" min="0" max="1000000000" name="quota_pos_writes_monthly" value="20000"></label><label>Clinical writes monthly<input type="number" min="0" max="1000000000" name="quota_clinical_writes_monthly" value="10000"></label><label>Claims writes monthly<input type="number" min="0" max="1000000000" name="quota_claims_writes_monthly" value="10000"></label><label>Report schedules<input type="number" min="0" max="1000000000" name="quota_report_schedules" value="25"></label><label>Offline devices<input type="number" min="0" max="1000000000" name="quota_offline_devices" value="25"></label><label>Offline mutations monthly<input type="number" min="0" max="1000000000" name="quota_offline_mutations_monthly" value="50000"></label></div></fieldset>
+		<label>Reason for change<textarea name="reason" minlength="8" maxlength="500" required rows="3"></textarea></label><p><button class="button button-primary" type="submit">Preview impact</button></p></form>
+				<h3>Licence change history</h3><p>Latest 20 changes for this pharmacy. All dates are UTC.</p>
+		<details class="ps-license-history"><summary>2026-10-27 14:43:10 · blackshifu · platform.licence.reactivate</summary><p>Testing and review</p><h4>Before</h4><pre>{
+    &quot;licence&quot;: {
+        &quot;id&quot;: &quot;1&quot;,
+        &quot;plan_id&quot;: &quot;1&quot;,
+        &quot;status&quot;: &quot;trial&quot;,
+        &quot;expires_at&quot;: &quot;2026-10-11 08:52:02&quot;,
+        &quot;grace_period_days&quot;: &quot;7&quot;,
+        &quot;revoked_at&quot;: null,
+        &quot;revocation_reason&quot;: null
+    },
+    &quot;features&quot;: [
+        &quot;accounts&quot;,
+        &quot;claims&quot;,
+        &quot;clinical&quot;,
+        &quot;inventory&quot;,
+        &quot;multi_branch&quot;,
+        &quot;offline&quot;,
+        &quot;pos&quot;,
+        &quot;reporting&quot;
+    ],
+    &quot;quotas&quot;: [
+        {
+            &quot;quota_key&quot;: &quot;claims_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;clinical_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;inventory_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;max_branches&quot;,
+            &quot;limit_value&quot;: &quot;10&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;offline_devices&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;offline_mutations_monthly&quot;,
+            &quot;limit_value&quot;: &quot;50000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;pos_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;20000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;report_schedules&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;tenant_user_seats&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        }
+    ]
+}</pre><h4>After</h4><pre>{
+    &quot;licence&quot;: {
+        &quot;id&quot;: &quot;1&quot;,
+        &quot;plan_id&quot;: &quot;1&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;expires_at&quot;: &quot;2026-11-26 23:59:59&quot;,
+        &quot;grace_period_days&quot;: 7,
+        &quot;revoked_at&quot;: null,
+        &quot;revocation_reason&quot;: null
+    },
+    &quot;features&quot;: [
+        &quot;accounts&quot;,
+        &quot;claims&quot;,
+        &quot;clinical&quot;,
+        &quot;inventory&quot;,
+        &quot;multi_branch&quot;,
+        &quot;offline&quot;,
+        &quot;pos&quot;,
+        &quot;reporting&quot;
+    ],
+    &quot;quotas&quot;: [
+        {
+            &quot;quota_key&quot;: &quot;claims_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;clinical_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;inventory_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;10000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;max_branches&quot;,
+            &quot;limit_value&quot;: &quot;10&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;offline_devices&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;offline_mutations_monthly&quot;,
+            &quot;limit_value&quot;: &quot;50000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;pos_writes_monthly&quot;,
+            &quot;limit_value&quot;: &quot;20000&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;report_schedules&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        },
+        {
+            &quot;quota_key&quot;: &quot;tenant_user_seats&quot;,
+            &quot;limit_value&quot;: &quot;25&quot;
+        }
+    ]
+}</pre></details>		</section>
+					<div class="ps-platform-table-wrap">
 			<table class="wp-list-table widefat fixed striped">
 				<thead>
 					<tr>
@@ -10,10 +138,11 @@
 						<th>Expires</th>
 						<th>Grace ends</th>
 						<th>Active Users</th>
+						<th>Action</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr><td>Greenwoood Pharmacy<br><small>/greenwoood-pharmacy</small></td><td>Enterprise trial</td><td><span class="badge">grace</span></td><td>2026-10-11 08:52:02 UTC</td><td>2026-10-18 08:52:02 UTC</td><td>3</td></tr>				</tbody>
+					<tr><td>Hutano<br><small>/hutano</small></td><td>Enterprise trial</td><td><span class="badge">trial</span></td><td>2026-11-12 06:14:10 UTC</td><td>2026-11-19 06:14:10 UTC</td><td>1</td><td><a class="button" href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-licenses&#038;tenant=4:2">Manage</a></td></tr><tr><td>Greenwoood Pharmacy<br><small>/greenwoood-pharmacy</small></td><td>Enterprise trial</td><td><span class="badge">active</span></td><td>2026-11-26 23:59:59 UTC</td><td>2026-12-03 23:59:59 UTC</td><td>3</td><td><a class="button" href="https://pharmasure.wasmer.app/wp-admin/network/admin.php?page=pharmasure-licenses&#038;tenant=3:1">Manage</a></td></tr>				</tbody>
 			</table>
 			</div>
 		</div>

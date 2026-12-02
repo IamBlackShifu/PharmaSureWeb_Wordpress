@@ -16,17 +16,20 @@ final class TenantAdmin {
 	public static function enqueue_assets( $hook_suffix ) {
 		if ( ! str_contains( (string) $hook_suffix, 'pharmasure' ) ) { return; }
 		wp_enqueue_style( 'pharmasure-platform-admin', plugin_dir_url( dirname( __DIR__, 2 ) . '/pharmasure-tenancy.php' ) . 'assets/css/platform-admin.css', array(), filemtime( dirname( __DIR__, 2 ) . '/assets/css/platform-admin.css' ) );
-		wp_enqueue_script( 'pharmasure-platform-admin', plugin_dir_url( dirname( __DIR__, 2 ) . '/pharmasure-tenancy.php' ) . 'assets/js/platform-admin.js', array(), \PharmaSure\Tenancy\VERSION, true );
+		wp_enqueue_script( 'pharmasure-platform-admin', plugin_dir_url( dirname( __DIR__, 2 ) . '/pharmasure-tenancy.php' ) . 'assets/js/platform-admin.js', array(), filemtime( dirname( __DIR__, 2 ) . '/assets/js/platform-admin.js' ), true );
 	}
 
 	public static function render_network_admin() {
 		self::guard();
 		$counts = array( 'tenants' => 0, 'branches' => 0, 'members' => 0, 'licences' => 0 );
-		foreach ( self::platform_tenants() as $tenant ) {
+		$tenants = self::platform_tenants(); $queue = array();
+		foreach ( $tenants as $tenant ) {
 			if ( 'archived' === $tenant['status'] ) { continue; }
 			++$counts['tenants']; $counts['branches'] += (int) $tenant['branch_count']; $counts['members'] += (int) $tenant['member_count'];
 			if ( in_array( $tenant['licence_status'], array( 'active', 'trial', 'grace' ), true ) ) { ++$counts['licences']; }
+			foreach ( $tenant['actions'] as $action ) { $queue[] = array_merge( $action, array( 'tenant' => $tenant ) ); }
 		}
+		usort( $queue, static fn( $a, $b ) => $a['priority'] <=> $b['priority'] );
 		?>
 		<div class="wrap ps-platform-admin">
 			<?php self::masthead( 'Platform command centre', 'Tenant posture, licensing and onboarding readiness across the PharmaSure network.', 'Network control / super admin' ); ?>
@@ -34,6 +37,10 @@ final class TenantAdmin {
 				<?php foreach ( array( 'tenants' => array( 'Pharmacy tenants', 'Isolated organisations' ), 'branches' => array( 'Active branches', 'Operational locations' ), 'members' => array( 'Active identities', 'Tenant-bound accounts' ), 'licences' => array( 'Valid licences', 'Active / trial / grace' ) ) as $key => $copy ) : ?>
 					<article><span><?php echo esc_html( $copy[0] ); ?></span><strong><?php echo esc_html( number_format_i18n( $counts[ $key ] ) ); ?></strong><small><?php echo esc_html( $copy[1] ); ?></small></article>
 				<?php endforeach; ?>
+			</section>
+			<section class="ps-platform-panel ps-action-queue"><h2>Actions needing attention <span class="ps-platform-count"><?php echo count( $queue ); ?></span></h2><p>Access issues first, followed by renewals, onboarding and inactivity. Signals update from current pharmacy records.</p>
+			<?php if ( ! $queue ) : ?><p>No outstanding actions from the available signals.</p><?php endif; ?>
+			<?php foreach ( $queue as $item ) : ?><article class="ps-action-row"><span class="ps-platform-status"><?php echo 1 === $item['priority'] ? 'Priority' : 'Follow up'; ?></span><div><strong><?php echo esc_html( $item['title'] ); ?></strong><p><?php echo esc_html( $item['tenant']['trading_name'] . ' — ' . $item['detail'] ); ?></p></div><a class="button" href="<?php echo esc_url( self::tenant_url( $item['tenant'], $item['destination'] ) ); ?>">Review</a></article><?php endforeach; ?>
 			</section>
 			<section class="ps-platform-grid">
 				<article class="ps-platform-panel ps-platform-callout"><span class="ps-platform-kicker">Provisioning path</span><h2>Create a production-shaped pharmacy</h2><p>One guarded workflow creates the isolated site, schemas, default branch, owner identity, application roles, enterprise trial, quotas and tenant mapping.</p><a class="button button-primary" href="<?php echo esc_url( network_admin_url( 'admin.php?page=pharmasure-add-tenant' ) ); ?>">Provision pharmacy</a></article>
@@ -46,10 +53,18 @@ final class TenantAdmin {
 	public static function render_tenant_list() {
 		self::guard();
 		$status = sanitize_key( wp_unslash( $_GET['status'] ?? '' ) ); $allowed = array( 'active', 'trial', 'suspended' );
-		$tenants = array_filter( self::platform_tenants(), static fn( $tenant ) => in_array( $status, $allowed, true ) ? $tenant['status'] === $status : $tenant['status'] !== 'archived' );
+		$search = sanitize_text_field( wp_unslash( $_GET['search'] ?? '' ) ); $health = sanitize_key( wp_unslash( $_GET['health'] ?? '' ) );
+		$selected = sanitize_text_field( wp_unslash( $_GET['tenant'] ?? '' ) );
+		$tenants = array_filter( self::platform_tenants(), static function( $tenant ) use ( $status, $allowed, $search, $health, $selected ) {
+			return ( in_array( $status, $allowed, true ) ? $tenant['status'] === $status : $tenant['status'] !== 'archived' )
+				&& ( ! $search || false !== stripos( $tenant['trading_name'] . ' ' . $tenant['slug'] . ' ' . $tenant['owner_email'] . ' ' . ( $tenant['licence']['plan_name'] ?? '' ), $search ) )
+				&& ( ! in_array( $health, array( 'attention', 'healthy' ), true ) || $tenant['health'] === $health )
+				&& ( ! $selected || $selected === $tenant['site_id'] . ':' . $tenant['id'] );
+		} );
 		?>
 		<div class="wrap ps-platform-admin">
 			<?php self::masthead( 'Pharmacy tenant directory', 'A clean platform view of tenant identity, owner, operational scope and licence posture.', 'Tenant control / isolated organisations', network_admin_url( 'admin.php?page=pharmasure-add-tenant' ), 'Provision pharmacy' ); ?>
+			<form method="get" class="ps-platform-search"><input type="hidden" name="page" value="pharmasure-tenants"><label>Search pharmacies<input type="search" name="search" value="<?php echo esc_attr( $search ); ?>" placeholder="Pharmacy, owner, plan or URL"></label><label>Health<select name="health"><option value="">All pharmacies</option value="attention" <?php selected( $health, 'attention' ); ?>>Needs attention</option><option value="healthy" <?php selected( $health, 'healthy' ); ?>>No flagged issues</option></select></label><button class="button" type="submit">Filter</button><a href="<?php echo esc_url( network_admin_url( 'admin.php?page=pharmasure-tenants' ) ); ?>">Reset</a></form>
 			<nav class="ps-platform-filters" aria-label="Tenant status filters"><?php foreach ( array( '' => 'All', 'active' => 'Active', 'trial' => 'Trial', 'suspended' => 'Suspended' ) as $value => $label ) : ?><a class="<?php echo $status === $value ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( array( 'page' => 'pharmasure-tenants', 'status' => $value ), network_admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( $label ); ?></a><?php endforeach; ?></nav>
 			<section class="ps-tenant-directory" aria-label="Pharmacy tenants">
 				<?php if ( ! $tenants ) : ?><div class="ps-platform-empty"><h2>No tenants in this view</h2><p>Provision a pharmacy or choose another status filter.</p></div><?php endif; ?>
@@ -57,7 +72,8 @@ final class TenantAdmin {
 					<article class="ps-tenant-card">
 						<header><div class="ps-tenant-monogram"><?php echo esc_html( strtoupper( substr( $tenant['trading_name'] ?: $tenant['name'], 0, 2 ) ) ); ?></div><div><h2><?php echo esc_html( $tenant['trading_name'] ?: $tenant['name'] ); ?></h2><code>/<?php echo esc_html( $tenant['slug'] ); ?></code></div><span class="ps-platform-status is-<?php echo esc_attr( $tenant['status'] ); ?>"><?php echo esc_html( $tenant['status'] ); ?></span></header>
 						<dl><div><dt>Owner</dt><dd><?php echo esc_html( $tenant['owner_email'] ?: $tenant['primary_contact_email'] ); ?></dd></div><div><dt>Branches</dt><dd><?php echo esc_html( number_format_i18n( $tenant['branch_count'] ) ); ?></dd></div><div><dt>Accounts</dt><dd><?php echo esc_html( number_format_i18n( $tenant['member_count'] ) ); ?></dd></div><div><dt>Licence</dt><dd><?php echo esc_html( $tenant['licence_status'] ? ucfirst( $tenant['licence_status'] ) : 'Needs attention' ); ?></dd></div><div><dt>Created</dt><dd><?php echo esc_html( mysql2date( 'M j, Y', $tenant['created_at'] ) ); ?></dd></div></dl>
-						<footer><?php if ( $site ) : ?><a class="button" href="<?php echo esc_url( get_site_url( (int) $site->blog_id, '/app/' ) ); ?>">Open application</a><a class="button" href="<?php echo esc_url( get_admin_url( (int) $site->blog_id ) ); ?>">Site administration</a><?php else : ?><span class="ps-platform-warning">Tenant site mapping requires repair</span><?php endif; ?></footer>
+						<div class="ps-tenant-health"><strong><?php echo $tenant['actions'] ? 'Needs attention' : 'No flagged issues'; ?></strong><p>Plan: <?php echo esc_html( $tenant['licence']['plan_name'] ?? 'Unassigned' ); ?> · Active users (30 days): <?php echo esc_html( $tenant['active_users_30d'] ?? 'Unavailable' ); ?></p><p>Last recorded activity: <?php echo esc_html( $tenant['last_activity'] ? $tenant['last_activity'] . ' UTC' : 'No activity recorded' ); ?></p><ul><?php foreach ( $tenant['onboarding'] as $step => $ready ) : ?><li><?php echo esc_html( $step . ': ' . ( null === $ready ? 'Unavailable' : ( $ready ? 'Complete' : 'Outstanding' ) ) ); ?></li><?php endforeach; ?></ul><?php foreach ( $tenant['actions'] as $action ) : ?><p><?php echo esc_html( $action['title'] . ': ' . $action['detail'] ); ?></p><?php endforeach; ?></div>
+						<footer><a class="button" href="<?php echo esc_url( self::tenant_url( $tenant, 'licensing' ) ); ?>">Manage licence</a><?php if ( $site ) : ?><a class="button" href="<?php echo esc_url( get_site_url( (int) $site->blog_id, '/app/' ) ); ?>">Open application</a><?php else : ?><span class="ps-platform-warning">Tenant site mapping requires repair</span><?php endif; ?></footer>
 					</article>
 				<?php endforeach; ?>
 			</section>
@@ -91,8 +107,10 @@ final class TenantAdmin {
 	}
 
 	/** Read each site's operational records; local IDs are unique only within their site. */
-	public static function platform_tenants() {
+	public static function platform_tenants( $refresh = false ) {
 		self::guard(); global $wpdb;
+		static $cache = array(); $network = get_current_network_id();
+		if ( ! $refresh && isset( $cache[ $network ] ) ) { return $cache[ $network ]; }
 		$rows = array();
 		$sites = get_sites( array( 'network_id' => get_current_network_id(), 'number' => 0, 'deleted' => 0, 'orderby' => 'id', 'order' => 'ASC' ) );
 		foreach ( $sites as $site ) {
@@ -106,14 +124,20 @@ final class TenantAdmin {
 			 FROM {$p}tenants t ORDER BY t.created_at DESC,t.id DESC", ARRAY_A );
 			foreach ( $tenants as $tenant ) {
 				// Root registry copies point to the pharmacy site; its own tables take precedence.
+				$tenant['data_site_id'] = (int) $site->blog_id;
 				$tenant['site_id'] = (int) $site->blog_id === (int) get_main_site_id() ? (int) $tenant['site_id'] : (int) $site->blog_id;
-				$tenant['licence'] = $wpdb->get_row( $wpdb->prepare( "SELECT l.id,l.status,l.expires_at,l.grace_period_days,p.name AS plan_name FROM {$p}licences l LEFT JOIN {$p}plans p ON p.id=l.plan_id WHERE l.tenant_id=%d ORDER BY l.created_at DESC,l.id DESC LIMIT 1", $tenant['id'] ), ARRAY_A );
+				$tenant['licence'] = $wpdb->get_row( $wpdb->prepare( "SELECT l.id,l.plan_id,l.status,l.expires_at,l.grace_period_days,p.name AS plan_name FROM {$p}licences l LEFT JOIN {$p}plans p ON p.id=l.plan_id WHERE l.tenant_id=%d ORDER BY l.created_at DESC,l.id DESC LIMIT 1", $tenant['id'] ), ARRAY_A );
 				$tenant['licence_status'] = self::effective_licence_status( $tenant['licence'] );
 				$key = $tenant['site_id'] . ':' . $tenant['id'];
 				$rows[ $key ] = $tenant;
 			}
 		}
-		return array_values( $rows );
+		$cache[ $network ] = array_map( array( \PharmaSure\Tenancy\Services\PlatformHealth::class, 'enrich' ), array_values( $rows ) );
+		return $cache[ $network ];
+	}
+
+	public static function tenant_url( array $tenant, $destination = 'tenant' ) {
+		return add_query_arg( array( 'page' => 'licensing' === $destination ? 'pharmasure-licenses' : 'pharmasure-tenants', 'tenant' => $tenant['site_id'] . ':' . $tenant['id'] ), network_admin_url( 'admin.php' ) );
 	}
 
 	public static function effective_licence_status( $license ) {

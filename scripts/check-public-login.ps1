@@ -1,6 +1,6 @@
 param([string]$SiteUrl = 'https://pharmasure.wasmer.app')
 $ErrorActionPreference = 'Stop'
-$browser = 'C:\Users\DELL\AppData\Local\ms-playwright\chromium-1200\chrome-win64\chrome.exe'
+$browser = if ($env:PHARMASURE_CHROME) { $env:PHARMASURE_CHROME } else { 'C:\Program Files\Google\Chrome\Application\chrome.exe' }
 $output = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../artifacts/screenshots/public-refresh'))
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $profile = Join-Path $output ('browser-' + [guid]::NewGuid().ToString('N'))

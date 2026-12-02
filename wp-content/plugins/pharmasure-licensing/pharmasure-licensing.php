@@ -295,6 +295,7 @@ class LicenseAdmin {
 		<div class="wrap ps-platform-admin">
 			<header class="ps-platform-masthead"><div><span class="ps-platform-kicker">Network control / licensing</span><h1>Pharmacy licences</h1><p>Plans, validity and grace deadlines across the pharmacy tenants.</p></div></header>
 			<?php \PharmaSure\Tenancy\Admin\TenantAdmin::navigation(); ?>
+			<?php if ( LicenseControls::render( $tenants ) ) { $tenants = \PharmaSure\Tenancy\Admin\TenantAdmin::platform_tenants( true ); } ?>
 			<div class="ps-platform-table-wrap">
 			<table class="wp-list-table widefat fixed striped">
 				<thead>
@@ -305,6 +306,7 @@ class LicenseAdmin {
 						<th>Expires</th>
 						<th>Grace ends</th>
 						<th>Active Users</th>
+						<th>Action</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -321,6 +323,7 @@ class LicenseAdmin {
 						echo '<td>' . esc_html( $expires ? gmdate( 'Y-m-d H:i:s', $expires ) . ' UTC' : ( $license ? 'No expiry' : 'Not applicable' ) ) . '</td>';
 						echo '<td>' . esc_html( $grace ? gmdate( 'Y-m-d H:i:s', $grace ) . ' UTC' : 'Not applicable' ) . '</td>';
 						echo '<td>' . (int) $tenant['member_count'] . '</td>';
+						echo '<td><a class="button" href="' . esc_url( \PharmaSure\Tenancy\Admin\TenantAdmin::tenant_url( $tenant, 'licensing' ) ) . '">Manage</a></td>';
 						echo '</tr>';
 					}
 					if ( ! $tenants ) { echo '<tr><td colspan="6">No pharmacy tenants have been provisioned.</td></tr>'; }

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PHARMASURE_PORTAL_VERSION', '1.5.0' );
+define( 'PHARMASURE_PORTAL_VERSION', '1.6.0' );
 
 add_action(
 	'after_setup_theme',

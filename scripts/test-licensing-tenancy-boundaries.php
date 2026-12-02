@@ -46,7 +46,7 @@ $issue = new ReflectionMethod($provisioning,'ensure_license');
 $issue->invoke($provisioning,'wp_3_ps_',13,gmdate('Y-m-d H:i:s'));
 $licences = array_values(array_filter($wpdb->inserts,fn($r)=>$r[0]==='wp_3_ps_licences'));
 check(count($licences)===1 && $licences[0][1]['tenant_id']===13 && $licences[0][1]['status']==='trial', 'new pharmacy receives its own trial licence');
-check(abs(strtotime($licences[0][1]['expires_at'])-time()-30*86400)<10, 'trial keeps its 30-day duration');
+check(abs(strtotime($licences[0][1]['expires_at'].' UTC')-time()-30*86400)<10, 'trial keeps its 30-day duration');
 $entitlements = array_values(array_filter($wpdb->inserts,fn($r)=>$r[0]==='wp_3_ps_licence_entitlements'));
 check(array_column(array_column($entitlements,1),'entitlement_key')===['inventory','multi_branch','pos','clinical','claims','reporting','accounts','offline'], 'onboarding keeps all eight trial modules');
 $quotas = array_values(array_filter($wpdb->inserts,fn($r)=>$r[0]==='wp_3_ps_licence_quotas'));

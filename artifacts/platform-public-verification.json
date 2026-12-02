@@ -1,5 +1,5 @@
 {
-  "verified_at_utc": "2026-10-12T18:49:36.580Z",
+  "verified_at_utc": "2026-12-02T09:20:48.025Z",
   "results": [
     {
       "page": "pharmasure-admin",
@@ -31,6 +31,10 @@
     },
     {
       "asset": "wp-content/plugins/pharmasure-tenancy/assets/css/platform-admin.css",
+      "matches_release": true
+    },
+    {
+      "asset": "wp-content/plugins/pharmasure-tenancy/assets/js/platform-admin.js",
       "matches_release": true
     }
   ]

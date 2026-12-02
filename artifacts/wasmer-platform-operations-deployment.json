@@ -1,0 +1,33 @@
+﻿{
+    "verification":  [
+                         "25 isolated platform operations checks passed",
+                         "23 licence lifecycle checks passed",
+                         "14 tenancy boundary checks passed",
+                         "15 Chromium layouts passed, including contextual suspension controls",
+                         "All four actual admin pages rendered against read-only live database with no read errors",
+                         "Live renewal preview left licence snapshot unchanged",
+                         "Production licence and audit tables confirmed InnoDB",
+                         "Tenant owner denied network licensing access",
+                         "Public desktop/mobile login and logout checks passed",
+                         "v20 active; four public assets match deployed package; four platform pages require login",
+                         "All eight changed runtime files match packaged source"
+                     ],
+    "version":  "v20",
+    "customer_licences_changed_during_verification":  false,
+    "write_workflows_tested":  "isolated transaction boundary fixtures, not customer licences",
+    "features":  [
+                     "Prioritized access, renewal, onboarding and inactivity action queue",
+                     "Searchable tenant health and onboarding directory",
+                     "Preview and confirm issue, renew, package change, suspend and reactivate",
+                     "Transactional licence and before/after audit history",
+                     "Latest inactive licence blocks fallback to earlier active records"
+                 ],
+    "url":  "https://pharmasure.wasmer.app",
+    "source_changes_committed":  false,
+    "app":  "samkan60/pharmasure",
+    "package":  "sha256:5dcecf628b53d53302ec73c5902abbf76f2eacb20149cbaa06e2ec8a9dc7d023",
+    "previous_stable_version_id":  "dav_RxJIdt0u9w36",
+    "previous_stable_version":  "v18",
+    "version_id":  "dav_Ko6Iot9u8995",
+    "verified_at_utc":  "2026-10-27T14:39:16.4156172Z"
+}

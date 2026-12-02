@@ -1,0 +1,92 @@
+[
+  {
+    "page": "overview",
+    "width": 1920,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "overview",
+    "width": 1440,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "overview",
+    "width": 1024,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "overview",
+    "width": 768,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "overview",
+    "width": 390,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "tenants",
+    "width": 1920,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "tenants",
+    "width": 1440,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "tenants",
+    "width": 1024,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "tenants",
+    "width": 768,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "tenants",
+    "width": 390,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "licensing",
+    "width": 1920,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "licensing",
+    "width": 1440,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "licensing",
+    "width": 1024,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "licensing",
+    "width": 768,
+    "overflow": false,
+    "links": 4
+  },
+  {
+    "page": "licensing",
+    "width": 390,
+    "overflow": false,
+    "links": 4
+  }
+]
